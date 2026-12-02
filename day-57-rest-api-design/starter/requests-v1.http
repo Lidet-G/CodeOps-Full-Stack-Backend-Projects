@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:3000/api/v1
+
+### Versioned collection — expected 200
+GET {{baseUrl}}/restaurants
+
+### Unversioned path — expected 404
+GET http://localhost:3000/api/restaurants
+
+### Renamed open filter — expected 200
+GET {{baseUrl}}/restaurants?isOpen=true
+
+### Sparse fields — expected 200 and fewer fields
+GET {{baseUrl}}/restaurants?fields=id,name,area
+
+### Search — expected 200
+GET {{baseUrl}}/restaurants?q=abyssinia
+
+### Create restaurant — expected 201 and Location header
+POST {{baseUrl}}/restaurants
+Content-Type: application/json
+
+{
+  "name": "Addis Garden",
+  "area": "Bole",
+  "isOpen": true
+}
+
+### Orders filter replaces /orders/pending — expected 200
+GET {{baseUrl}}/orders?status=PENDING
+
+### Multiple status values — expected 200
+GET {{baseUrl}}/orders?status=PENDING,PREPARING
+
+### Descending totalSantim — expected highest first
+GET {{baseUrl}}/orders?sort=-totalSantim
+
+### Create order — expected 201 and Location header
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customer": "Mekdes Tadesse",
+  "area": "Bole",
+  "restaurantId": 1,
+  "totalSantim": 74000
+}
+
+### Get an order — expected 200
+GET {{baseUrl}}/orders/1
+
+### Change only order status — expected 200
+PATCH {{baseUrl}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "PREPARING"
+}
+
+### Delete order — expected 204, empty body
+DELETE {{baseUrl}}/orders/14
+
+### Repeat delete — expected 204 again
+DELETE {{baseUrl}}/orders/14
+
+### Nested restaurant dishes — expected 200
+GET {{baseUrl}}/restaurants/1/dishes
+
+### Nested restaurant orders — expected 200
+GET {{baseUrl}}/restaurants/1/orders
