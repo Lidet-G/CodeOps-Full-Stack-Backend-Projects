@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:3000/api/v1
+
+### List restaurants
+GET {{baseUrl}}/restaurants
+
+### Unversioned path should be 404
+GET http://localhost:3000/api/restaurants
+
+### Valid order — expected 201 and Location header
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customer": "Mekdes Tadesse",
+  "phone": "0912345678",
+  "area": "Bole",
+  "restaurantId": 1,
+  "isScheduled": false,
+  "lines": [{ "dishId": 1, "quantity": 1 }]
+}
+
+### Valid santim amount — expected 201
+POST {{baseUrl}}/payments/validate-amount
+Content-Type: application/json
+
+{ "amountSantim": 24000 }
+
+### Get an order
+GET {{baseUrl}}/orders/1
+
+### Valid status transition — PENDING to PREPARING
+PATCH {{baseUrl}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "PREPARING" }
+
+### Order list and sort
+GET {{baseUrl}}/orders?sort=-totalSantim
+
+### Restaurant dishes
+GET {{baseUrl}}/restaurants/1/dishes
+
+### Test unexpected error — expected generic 500 body
+GET {{baseUrl}}/orders/boom

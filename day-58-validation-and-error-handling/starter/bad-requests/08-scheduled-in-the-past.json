@@ -1,0 +1,9 @@
+{
+  "customer": "Mekdes Tadesse",
+  "phone": "0912345678",
+  "area": "Bole",
+  "restaurantId": 1,
+  "isScheduled": true,
+  "scheduledFor": "2020-01-01T10:00:00.000Z",
+  "lines": [{ "dishId": 1, "quantity": 1 }]
+}
