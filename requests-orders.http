@@ -1,0 +1,43 @@
+@baseUrl = http://localhost:3000/api
+GET http://localhost:3000/api/orders
+
+### 1. All orders (Page<Order>)
+GET {{baseUrl}}/orders
+
+### 2. Filter by status
+GET {{baseUrl}}/orders?status=PENDING
+
+### 3. Filter by area
+GET {{baseUrl}}/orders?area=Bole
+
+### 4. First page of five
+GET {{baseUrl}}/orders?limit=5
+
+### 5. Second page of five
+GET {{baseUrl}}/orders?limit=5&offset=5
+
+### 6. Invalid limit - expected 400
+GET {{baseUrl}}/orders?limit=999
+
+### 7. Static route - only pending orders
+GET {{baseUrl}}/orders/pending
+
+### 8. Orders for restaurant 1
+GET {{baseUrl}}/restaurants/1/orders
+
+### 9. Missing parent restaurant - expected 404, not []
+GET {{baseUrl}}/restaurants/99/orders
+
+### 10. Update order 1 status
+PATCH {{baseUrl}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "PREPARING"
+}
+
+### 11. Delete order 14 - expected 204 and no body
+DELETE {{baseUrl}}/orders/14
+
+### 12. Delete missing order - expected 404
+DELETE {{baseUrl}}/orders/999
