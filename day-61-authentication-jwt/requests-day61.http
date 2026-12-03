@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:3000/api/v1
+@accessToken = paste-access-token-here
+@refreshToken = paste-refresh-token-here
+
+### Public restaurants — no token required
+GET {{baseUrl}}/restaurants
+
+### Register a new account
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "student@example.et",
+  "password": "StrongPass!61"
+}
+
+### Login — copy accessToken and refreshToken from the response
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "student@example.et",
+  "password": "StrongPass!61"
+}
+
+### Current user — requires access token
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Orders — requires access token
+GET {{baseUrl}}/orders
+Authorization: Bearer {{accessToken}}
+
+### Refresh — rotates both tokens
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Logout — clears stored refresh hash
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{accessToken}}
