@@ -1,0 +1,44 @@
+@host = http://localhost:3000/api/v1
+@staffKey = day59-staff-key
+@customerKey = day59-customer-key
+
+### 1. Every route gets a generated request id
+GET {{host}}/orders
+
+### 2. A caller-supplied request id is kept
+GET {{host}}/orders
+x-request-id: mine-123
+
+### 3. Error body contains the same request id (unknown order)
+GET {{host}}/orders/99999
+x-request-id: error-check-59
+
+### 4. Missing API key -> 401
+DELETE {{host}}/orders/1
+
+### 5. Wrong API key -> 403
+DELETE {{host}}/orders/1
+x-api-key: wrong-key
+
+### 6. Valid customer key, but not staff -> 403
+DELETE {{host}}/orders/1
+x-api-key: {{customerKey}}
+
+### 7. Staff key -> 204
+DELETE {{host}}/orders/1
+x-api-key: {{staffKey}}
+
+### 8. Lowercase area is normalised -> Bole
+GET {{host}}/restaurants?area=bole
+
+### 9. Uppercase area is normalised -> Bole
+GET {{host}}/restaurants?area=BOLE
+
+### 10. Unknown area -> 400
+GET {{host}}/restaurants?area=adama
+
+### 11. Normal service delay -> 200
+GET {{host}}/orders/slow/test
+
+### 12. Six-second delay -> 408 after five seconds
+GET {{host}}/orders/slow/six-seconds
