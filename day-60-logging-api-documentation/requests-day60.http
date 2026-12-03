@@ -1,0 +1,70 @@
+@baseUrl = http://localhost:3000/api/v1
+@requestId = day60-order-test-001
+
+### 1. List restaurants
+GET {{baseUrl}}/restaurants
+
+### 2. Get restaurant by id
+GET {{baseUrl}}/restaurants/1
+
+### 3. List dishes
+GET {{baseUrl}}/dishes
+
+### 4. Get dish by id
+GET {{baseUrl}}/dishes/1
+
+### 5. List orders
+GET {{baseUrl}}/orders
+
+### 6. Place a real in-memory order and test all three redaction targets
+POST {{baseUrl}}/orders
+Content-Type: application/json
+X-Request-Id: {{requestId}}
+Authorization: Bearer demo-secret-token
+x-api-key: day60-demo-key
+
+{
+  "customer": "Mekdes Abebe",
+  "area": "Bole",
+  "phone": "0912345678",
+  "lines": [
+    { "dishId": 1, "quantity": 2 },
+    { "dishId": 2, "quantity": 1 }
+  ]
+}
+
+### 7. Get the order created above
+GET {{baseUrl}}/orders/1001
+
+### 8. Update order status
+PATCH {{baseUrl}}/orders/1001/status
+Content-Type: application/json
+
+{ "status": "preparing" }
+
+### 9. Get the order receipt
+GET {{baseUrl}}/orders/1001/receipt
+
+### 10. Cancel the order
+POST {{baseUrl}}/orders/1001/cancel
+
+### 11. Delete the order (returns 204)
+DELETE {{baseUrl}}/orders/1001
+
+### 12. Health check
+GET {{baseUrl}}/health
+
+### Additional error checks
+GET {{baseUrl}}/orders/99999
+
+### Bad request: invalid area
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{ "customer": "A", "area": "Adama", "lines": [{ "dishId": 1, "quantity": 1 }] }
+
+### Conflict: dish 5 belongs to a closed restaurant
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{ "customer": "Mekdes Abebe", "area": "Bole", "lines": [{ "dishId": 5, "quantity": 1 }] }
