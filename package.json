@@ -1,0 +1,50 @@
+{
+  "name": "addis-eats-days-62-65",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CodeOps Module 4 integrated Addis Eats API, Days 61-65",
+  "scripts": {
+    "build": "nest build",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
+    "test:auth": "powershell -NoProfile -ExecutionPolicy Bypass -File ./starter/auth-flow.ps1",
+    "test:authorization": "powershell -NoProfile -ExecutionPolicy Bypass -File ./starter/authz-matrix.ps1",
+    "test:security": "powershell -NoProfile -ExecutionPolicy Bypass -File ./starter/attack.ps1",
+    "test:uploads": "powershell -NoProfile -ExecutionPolicy Bypass -File ./starter/upload-matrix.ps1",
+    "test:mail": "powershell -NoProfile -ExecutionPolicy Bypass -File ./starter/mail-matrix.ps1"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.11",
+    "@nestjs/config": "^4.0.2",
+    "@nestjs/core": "^11.0.11",
+    "@nestjs/jwt": "^11.0.0",
+    "@nestjs/passport": "^11.0.5",
+    "@nestjs/platform-express": "^11.0.11",
+    "@nestjs/swagger": "^11.0.6",
+    "argon2": "^0.41.1",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.1",
+    "handlebars": "^4.7.8",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.2",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "sharp": "^0.33.5",
+    "@nestjs/throttler": "^6.4.0"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.5",
+    "@nestjs/schematics": "^11.0.5",
+    "@nestjs/testing": "^11.0.11",
+    "@types/express": "^5.0.0",
+    "@types/handlebars": "^4.1.0",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^22.13.4",
+    "@types/passport": "^1.0.17",
+    "@types/passport-jwt": "^4.0.1",
+    "typescript": "5.7.3"
+  }
+}

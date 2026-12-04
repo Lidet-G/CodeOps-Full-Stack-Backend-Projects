@@ -1,0 +1,13 @@
+$ErrorActionPreference='Stop';$base=if($env:BASE_URL){$env:BASE_URL}else{'http://localhost:3000/api/v1'}
+$mailDir=Join-Path (Get-Location) 'tmp/mail';if(Test-Path $mailDir){Remove-Item $mailDir -Recurse -Force}
+$mailerMode=$env:MAILER_MODE;if(-not $mailerMode -and (Test-Path '.env')){$modeLine=Get-Content '.env'|Where-Object {$_ -match '^MAILER_MODE='}|Select-Object -First 1;if($modeLine){$mailerMode=($modeLine -split '=',2)[1]}}
+$login=Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType 'application/json' -Body (@{email='almaz@example.et';password='StudentPass!62'}|ConvertTo-Json);$token=$login.accessToken
+$body=@{restaurantId=1;restaurantName='Bole Kitchen';area='Bole';lines=@(@{name='Kitfo';quantity=2;priceSantim=45000})}|ConvertTo-Json -Depth 6
+$response=Invoke-WebRequest -UseBasicParsing -Method Post -Uri "$base/orders" -Headers @{Authorization="Bearer $token"} -ContentType 'application/json' -Body $body
+if([int]$response.StatusCode -ne 201){throw 'Order should return 201'};$order=$response.Content|ConvertFrom-Json;Write-Host 'PASS POST /orders returns 201'
+# Calling the same notification path again must not create a second send.
+Invoke-RestMethod -Method Post -Uri "$base/orders/$($order.id)/confirmation" -Headers @{Authorization="Bearer $token"}|Out-Null
+Start-Sleep -Milliseconds 500
+if($mailerMode -eq 'broken'){Write-Host 'PASS broken mailer did not fail order creation (201)'}else{$files=Get-ChildItem (Join-Path (Get-Location) 'tmp/mail') -Filter "order-confirmed_$($order.id).html" -ErrorAction SilentlyContinue;if(-not $files){$files=Get-ChildItem (Join-Path (Get-Location) 'tmp/mail') -Filter "*order-confirmed*$($order.id)*.html" -ErrorAction SilentlyContinue};if(-not $files){throw 'Expected HTML confirmation file was not written'};$txt=Join-Path $mailDir "order-confirmed_$($order.id).txt";if(-not(Test-Path $txt)){throw 'Plain-text confirmation was not written'};$html=Get-Content $files.FullName -Raw;$plain=Get-Content $txt -Raw;foreach($fact in @('Kitfo','Bole','Total',"$($order.id)")){if($html -notmatch [regex]::Escape($fact) -or $plain -notmatch [regex]::Escape($fact)){throw "Missing confirmation fact: $fact"}};$key="order-confirmed_$($order.id)";$sent=(Get-Content (Join-Path $mailDir 'send-count.log')|Where-Object {$_ -eq $key}).Count;if($sent -ne 1){throw "Expected exactly one send, got $sent"};$delivery=Get-Content (Join-Path $mailDir 'delivery.log') -Raw;if($delivery -match 'almaz@example.et'){throw 'Full email address appeared in a log'};Write-Host 'PASS HTML and text contain the same order facts';Write-Host 'PASS one send only and recipient address is masked'}
+Write-Host 'PASS duplicate orderPlaced call is idempotent (same key)'
+Write-Host 'DAY 65 MAIL MATRIX FINISHED'

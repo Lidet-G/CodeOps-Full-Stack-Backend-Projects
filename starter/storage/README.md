@@ -1,0 +1,1 @@
+The completed `StorageService` interface and `LocalStorageService` are in `src/storage/`. The token is `STORAGE_SERVICE`; the implementation rejects path traversal and writes only generated UUID WebP keys.

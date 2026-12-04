@@ -1,0 +1,5 @@
+{{> header }}
+<div style="max-width:600px;margin:auto;padding:24px;font-family:Arial,sans-serif;color:#222">
+<h1>Your order is confirmed</h1><p>Selam {{customer}},</p><p>{{restaurantName}} has your order and is preparing it now.</p>
+<table role="presentation" style="width:100%;border-collapse:collapse"><tbody>{{#each lines}}<tr><td style="padding:8px 0">{{quantity}} × {{name}}</td><td align="right">{{formatEtb priceSantim}}</td></tr>{{/each}}<tr><td><strong>Total</strong></td><td align="right"><strong>{{formatEtb totalSantim}}</strong></td></tr></tbody></table>
+<p>Delivering to {{area}}. Order #{{id}}.</p><p><a href="{{appUrl}}/orders/{{id}}">Track this order</a></p>{{> footer }}</div>

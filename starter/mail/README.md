@@ -1,0 +1,1 @@
+The completed `MailerService` interface, `ConsoleMailerService` and `BrokenMailerService` are in `src/notifications/mail/`. `MAILER_MODE=broken` selects the deliberately failing implementation for the Day 65 outage demonstration.

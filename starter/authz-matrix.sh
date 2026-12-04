@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+BASE_URL="${BASE_URL:-http://localhost:3000/api/v1}"; PASS='StudentPass!62'
+login(){ curl -fsS -H 'Content-Type: application/json' -d "{\"email\":\"$1\",\"password\":\"$PASS\"}" "$BASE_URL/auth/login" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).accessToken"; }
+C1=$(login almaz@example.et); C2=$(login dawit@example.et); COURIER=$(login courier@example.et); STAFF=$(login staff@example.et)
+check(){ local expected="$1";local method="$2";local url="$3";local token="$4";local body="${5:-}";local args=(-sS -o /dev/null -w '%{http_code}' -X "$method" -H "Authorization: Bearer $token");[[ -n "$body" ]] && args+=(-H 'Content-Type: application/json' -d "$body");local got;got=$(curl "${args[@]}" "$url");[[ "$got" == "$expected" ]]||{ echo "FAIL $method $url expected $expected got $got";exit 1;};echo "PASS $method $url -> $got"; }
+# 6 decisions for each of four callers = 24 calls.
+check 200 GET "$BASE_URL/orders/1001" "$C1";check 404 GET "$BASE_URL/orders/1002" "$C1";check 200 PATCH "$BASE_URL/orders/1001/cancel" "$C1";check 404 PATCH "$BASE_URL/orders/1002/cancel" "$C1";check 403 PATCH "$BASE_URL/orders/1001/status" "$C1" '{"status":"PREPARING"}';check 403 PATCH "$BASE_URL/orders/1002/status" "$C1" '{"status":"DELIVERED"}'
+check 404 GET "$BASE_URL/orders/1001" "$C2";check 200 GET "$BASE_URL/orders/1002" "$C2";check 404 PATCH "$BASE_URL/orders/1001/cancel" "$C2";check 404 PATCH "$BASE_URL/orders/1002/cancel" "$C2";check 403 PATCH "$BASE_URL/orders/1001/status" "$C2" '{"status":"PREPARING"}';check 403 PATCH "$BASE_URL/orders/1002/status" "$C2" '{"status":"DELIVERED"}'
+check 404 GET "$BASE_URL/orders/1001" "$COURIER";check 200 GET "$BASE_URL/orders/1002" "$COURIER";check 404 PATCH "$BASE_URL/orders/1001/cancel" "$COURIER";check 404 PATCH "$BASE_URL/orders/1002/cancel" "$COURIER";check 403 PATCH "$BASE_URL/orders/1001/status" "$COURIER" '{"status":"PREPARING"}';check 200 PATCH "$BASE_URL/orders/1002/status" "$COURIER" '{"status":"DELIVERED"}'
+check 200 GET "$BASE_URL/orders/1001" "$STAFF";check 200 GET "$BASE_URL/orders/1002" "$STAFF";check 200 PATCH "$BASE_URL/orders/1001/cancel" "$STAFF";check 200 PATCH "$BASE_URL/orders/1002/cancel" "$STAFF";check 200 PATCH "$BASE_URL/orders/1001/status" "$STAFF" '{"status":"PREPARING"}';check 200 PATCH "$BASE_URL/orders/1002/status" "$STAFF" '{"status":"DELIVERED"}'
+echo 'DAY 62 24-CALL AUTHORIZATION MATRIX PASSED'

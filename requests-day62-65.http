@@ -1,0 +1,35 @@
+@baseUrl = http://localhost:3000/api/v1
+@accessToken = paste-access-token-here
+
+### Public health (rate-limit exempt)
+GET {{baseUrl}}/health
+
+### Login as the seeded customer (password: StudentPass!62)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{"email":"almaz@example.et","password":"StudentPass!62"}
+
+### Customer sees only their own orders
+GET {{baseUrl}}/orders
+Authorization: Bearer {{accessToken}}
+
+### Customer order detail
+GET {{baseUrl}}/orders/1001
+Authorization: Bearer {{accessToken}}
+
+### Create order — notification is sent asynchronously
+POST {{baseUrl}}/orders
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{"restaurantId":1,"restaurantName":"Bole Kitchen","area":"Bole","lines":[{"name":"Kitfo","quantity":2,"priceSantim":45000}]}
+
+### Upload image — use VS Code REST client with multipart form field `image`
+POST {{baseUrl}}/restaurants/1/image
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data
+
+### Day 65 duplicate confirmation test
+POST {{baseUrl}}/orders/1001/confirmation
+Authorization: Bearer {{accessToken}}
